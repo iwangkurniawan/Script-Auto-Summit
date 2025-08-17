@@ -1,0 +1,133 @@
+-- 🔹 Setting (bisa diubah sesuai keinginan)
+_G["TeleportSetting"] = {
+    ["Title"] = "Camp Teleporter", -- Judul GUI
+    ["Version"] = "v1.0",          -- Versi
+    ["Names"] = {                  -- Nama tombol
+        "Camp 1",
+        "Camp 2",
+        "Camp 3",
+        "Camp 4",
+        "Camp 5",
+        "Camp 6",
+        "Camp 7"
+    }
+}
+
+-- Daftar koordinat camp (atur sesuai lokasi game)
+local checkpoints = {
+    Vector3.new(387, 309, -185),      -- Camp 1
+    Vector3.new(101, 412, 617),     -- Camp 2
+    Vector3.new(11, 600, 998),    -- Camp 3
+    Vector3.new(873, 864, 581),    -- Camp 4
+    Vector3.new(1618, 1079, 158),    -- Camp 5
+    Vector3.new(2970, 1527, 708),    -- Camp 6
+    Vector3.new(1817, 1980, 2166)     -- Camp 7
+}
+
+-- Fungsi teleport
+local function teleportToCheckpoint(num)
+    local player = game.Players.LocalPlayer
+    if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+        local pos = checkpoints[num]
+        if pos then
+            player.Character.HumanoidRootPart.CFrame = CFrame.new(pos)
+        end
+    end
+end
+
+-- Buat GUI
+local ScreenGui = Instance.new("ScreenGui")
+local Frame = Instance.new("Frame")
+
+ScreenGui.Parent = game.CoreGui
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0, 220, 0, 380)
+Frame.Position = UDim2.new(0, 50, 0.5, -190)
+Frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+Frame.Active = true
+Frame.Draggable = true   -- bisa di-drag
+
+-- Judul GUI
+local Title = Instance.new("TextLabel")
+Title.Parent = Frame
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Title.Text = _G["TeleportSetting"]["Title"]
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 20
+
+-- Sub-judul versi
+local Version = Instance.new("TextLabel")
+Version.Parent = Frame
+Version.Size = UDim2.new(1, 0, 0, 20)
+Version.Position = UDim2.new(0, 0, 0, 30)
+Version.BackgroundTransparency = 1
+Version.Text = _G["TeleportSetting"]["Version"]
+Version.TextColor3 = Color3.fromRGB(180, 180, 180)
+Version.Font = Enum.Font.SourceSans
+Version.TextSize = 16
+
+-- Tombol Close
+local CloseButton = Instance.new("TextButton")
+CloseButton.Parent = Frame
+CloseButton.Size = UDim2.new(0, 30, 0, 30)
+CloseButton.Position = UDim2.new(1, -35, 0, 0)
+CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.Font = Enum.Font.SourceSansBold
+CloseButton.TextSize = 18
+CloseButton.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- Tombol Minimize
+local MinButton = Instance.new("TextButton")
+MinButton.Parent = Frame
+MinButton.Size = UDim2.new(0, 30, 0, 30)
+MinButton.Position = UDim2.new(1, -70, 0, 0)
+MinButton.BackgroundColor3 = Color3.fromRGB(50, 150, 200)
+MinButton.Text = "-"
+MinButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinButton.Font = Enum.Font.SourceSansBold
+MinButton.TextSize = 18
+
+-- Container tombol teleport
+local ButtonContainer = Instance.new("Frame")
+ButtonContainer.Parent = Frame
+ButtonContainer.Size = UDim2.new(1, -20, 1, -70)
+ButtonContainer.Position = UDim2.new(0, 10, 0, 60)
+ButtonContainer.BackgroundTransparency = 1
+
+-- Buat tombol teleport sesuai nama di setting
+for i, name in ipairs(_G["TeleportSetting"]["Names"]) do
+    local button = Instance.new("TextButton")
+    button.Parent = ButtonContainer
+    button.Size = UDim2.new(1, 0, 0, 30)
+    button.Position = UDim2.new(0, 0, 0, (i - 1) * 40)
+    button.Text = name
+    button.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.Font = Enum.Font.SourceSansBold
+    button.TextSize = 18
+
+    button.MouseButton1Click:Connect(function()
+        teleportToCheckpoint(i)
+    end)
+end
+
+-- Fungsi minimize / maximize
+local minimized = false
+MinButton.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    ButtonContainer.Visible = not minimized
+    Version.Visible = not minimized
+    if minimized then
+        Frame.Size = UDim2.new(0, 220, 0, 40)
+        MinButton.Text = "+"
+    else
+        Frame.Size = UDim2.new(0, 220, 0, 380)
+        MinButton.Text = "-"
+    end
+end)
